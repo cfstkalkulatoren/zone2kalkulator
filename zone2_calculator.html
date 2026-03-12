@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  .wrap {
+    background: #f8eedd;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 13px;
+    color: #00084a;
+    -webkit-text-size-adjust: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,8,74,0.10);
+    max-width: 400px;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .hd {
+    background: #00084a;
+    padding: 14px 18px 12px;
+    text-align: center;
+  }
+  .hd h2 {
+    color: #90e9d4;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin: 0 0 3px;
+  }
+  .hd p { color: #f8eedd; font-size: 0.75rem; margin: 0; opacity: 0.85; }
+
+  /* Body */
+  .bd { padding: 16px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tab {
+    flex: 1;
+    padding: 7px 6px;
+    border: 1.5px solid #00084a;
+    border-radius: 8px;
+    background: transparent;
+    color: #00084a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1;
+    transition: all .2s;
+    font-family: inherit;
+  }
+  .tab.on { background: #00084a; color: #90e9d4; }
+
+  /* Fields */
+  .field { margin-bottom: 12px; }
+  .lbl {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 5px;
+  }
+  input[type=number] {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1.5px solid #00084a;
+    border-radius: 8px;
+    background: #fff8ee;
+    color: #00084a;
+    font-size: 0.85rem;
+    font-weight: 600;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type=number]:focus { border-color: #464ff7; box-shadow: 0 0 0 3px rgba(70,79,247,0.1); }
+
+  /* Modifier options */
+  .opts { display: flex; flex-direction: column; gap: 5px; }
+  .opt {
+    padding: 7px 11px;
+    border: 1.5px solid #00084a;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: #fff8ee;
+    color: #00084a;
+    line-height: 1.35;
+    transition: all .15s;
+    font-family: inherit;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    text-align: left;
+    outline: none;
+  }
+  .opt.on { background: #00084a; color: #90e9d4; border-color: #00084a; }
+
+  /* Calculate button */
+  .btn-calc {
+    width: 100%;
+    padding: 10px 14px;
+    background: #90e9d4;
+    border: 2px solid #00084a;
+    border-radius: 10px;
+    color: #00084a;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+    font-family: inherit;
+    box-sizing: border-box;
+    display: block;
+    text-align: center;
+    transition: background .15s;
+  }
+  .btn-calc:hover { background: #6ddfc6; }
+
+  /* Hidden */
+  .hidden { display: none; }
+
+  /* Result */
+  .result { display: none; margin-top: 16px; border-top: 1.5px solid rgba(0,8,74,0.1); padding-top: 14px; }
+
+  .callout {
+    background: #464ff7;
+    border-radius: 10px;
+    padding: 13px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .callout-lbl { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #90e9d4; display: block; margin-bottom: 3px; }
+  .callout-bpm { font-size: 1.7rem; font-weight: 900; color: #fff; display: block; line-height: 1.1; }
+  .callout-sub { font-size: 0.67rem; color: #f8eedd; opacity: 0.85; display: block; margin-top: 4px; }
+
+  /* Toggle zones */
+  .toggle-btn {
+    background: none;
+    border: none;
+    color: #464ff7;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    display: block;
+    margin-bottom: 8px;
+    font-family: inherit;
+  }
+
+  .zones { display: none; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .zones.open { display: flex; }
+
+  .zrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(0,8,74,0.12);
+    background: #fff8ee;
+    box-sizing: border-box;
+  }
+  .zrow.hl { border: 2px solid #464ff7; background: rgba(70,79,247,0.05); }
+  .zdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .zname { font-size: 0.72rem; font-weight: 800; min-width: 46px; }
+  .zdesc { font-size: 0.65rem; opacity: 0.6; flex: 1; }
+  .zbpm { font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+
+  /* Note */
+  .note { font-size: 0.67rem; opacity: 0.6; line-height: 1.55; display: block; margin-top: 8px; }
+
+  /* Tip */
+  .tip {
+    background: #fff8ee;
+    border: 1.5px solid #90e9d4;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.68rem;
+    line-height: 1.55;
+    margin-top: 10px;
+    display: block;
+  }
+  .tip strong { color: #464ff7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <div class="hd">
+      <h2>Zone 2 Kalkulator</h2>
+      <p>Finde deine ideale aerobe Trainingszone</p>
+    </div>
+
+    <div class="bd">
+
+      <div class="tabs">
+        <button class="tab on" onclick="switchTab('maf',this)">Maffetone</button>
+        <button class="tab" onclick="switchTab('karv',this)">Karvonen</button>
+        <button class="tab" onclick="switchTab('maxhr',this)">% Max-HF</button>
+      </div>
+
+      <!-- MAF -->
+      <div id="t-maf">
+        <div class="field">
+          <span class="lbl">Alter</span>
+          <input type="number" id="maf-age" placeholder="z. B. 42" min="18" max="80">
+        </div>
+        <div class="field">
+          <span class="lbl">Fitnessstatus</span>
+          <div class="opts">
+            <button class="opt on" onclick="selOpt(this,-5)">Verletzt / krank / unregelmäßig (−5)</button>
+            <button class="opt" onclick="selOpt(this,0)">Regelmäßig seit &lt;2 Jahren (±0)</button>
+            <button class="opt" onclick="selOpt(this,5)">Fit &amp; konstant seit &gt;2 Jahren (+5)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karvonen -->
+      <div id="t-karv" class="hidden">
+        <div class="field">
+          <span class="lbl">Alter</span>
+          <input type="number" id="karv-age" placeholder="z. B. 42" min="18" max="80">
+        </div>
+        <div class="field">
+          <span class="lbl">Ruhepuls (morgens gemessen)</span>
+          <input type="number" id="karv-rest" placeholder="z. B. 58" min="30" max="100">
+        </div>
+        <div class="field">
+          <span class="lbl">Max-HF (optional)</span>
+          <input type="number" id="karv-max" placeholder="Leer = Tanaka-Formel" min="120" max="220">
+        </div>
+      </div>
+
+      <!-- % MaxHR -->
+      <div id="t-maxhr" class="hidden">
+        <div class="field">
+          <span class="lbl">Alter</span>
+          <input type="number" id="maxhr-age" placeholder="z. B. 42" min="18" max="80">
+        </div>
+        <div class="field">
+          <span class="lbl">Formel für Max-HF</span>
+          <div class="opts">
+            <button class="opt on" onclick="selMaxMod(this,'tanaka')">Tanaka: 208 − (0,7 × Alter) — genauer</button>
+            <button class="opt" onclick="selMaxMod(this,'220')">220 − Alter — klassisch</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Max-HF manuell (optional)</span>
+          <input type="number" id="maxhr-man" placeholder="Leer = Formel oben" min="120" max="220">
+        </div>
+      </div>
+
+      <button class="btn-calc" onclick="calc()">Meine Zone 2 berechnen →</button>
+
+      <div class="result" id="result">
+        <div class="callout">
+          <span class="callout-lbl">Deine Zone 2</span>
+          <span class="callout-bpm" id="res-bpm">—</span>
+          <span class="callout-sub" id="res-method"></span>
+        </div>
+        <button class="toggle-btn" onclick="toggleZones()">▸ Alle 5 Zonen anzeigen (Orientierungswerte)</button>
+        <div class="zones" id="zones"></div>
+        <span class="note" id="res-note"></span>
+        <span class="tip"><strong>Talk Test:</strong> Du kannst noch vollständige Sätze sprechen – aber nicht mehr bequem singen. Sobald Antworten abgehackt werden, bist du raus aus Zone 2.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var activeTab = 'maf', mod = -5, maxMod = 'tanaka';
+var zColors = ['#b8f0e4','#90e9d4','#fc8a62','#e05a30','#00084a'];
+var zDefs = [
+  {n:'Zone 1', d:'Regeneration', lo:0.50, hi:0.60},
+  {n:'Zone 2', d:'Aerobe Basis', lo:0.60, hi:0.70},
+  {n:'Zone 3', d:'Schwelle',     lo:0.70, hi:0.80},
+  {n:'Zone 4', d:'Intensiv',     lo:0.80, hi:0.90},
+  {n:'Zone 5', d:'Maximal',      lo:0.90, hi:1.00},
+];
+
+function switchTab(id, btn) {
+  activeTab = id;
+  ['maf','karv','maxhr'].forEach(function(t){
+    document.getElementById('t-'+t).className = t===id ? '' : 'hidden';
+  });
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById('result').style.display = 'none';
+}
+
+function selOpt(el, val) {
+  el.closest('.opts').querySelectorAll('.opt').forEach(function(o){ o.classList.remove('on'); });
+  el.classList.add('on');
+  mod = val;
+}
+
+function selMaxMod(el, val) {
+  el.closest('.opts').querySelectorAll('.opt').forEach(function(o){ o.classList.remove('on'); });
+  el.classList.add('on');
+  maxMod = val;
+}
+
+function toggleZones() {
+  var el = document.getElementById('zones');
+  var btn = document.querySelector('.toggle-btn');
+  var open = el.classList.toggle('open');
+  btn.textContent = open ? '▾ Zonen ausblenden' : '▸ Alle 5 Zonen anzeigen (Orientierungswerte)';
+}
+
+function tanaka(age) { return Math.round(208 - 0.7 * age); }
+
+function renderZones(hrmax) {
+  var el = document.getElementById('zones');
+  el.classList.remove('open');
+  document.querySelector('.toggle-btn').textContent = '▸ Alle 5 Zonen anzeigen (Orientierungswerte)';
+  el.innerHTML = zDefs.map(function(z, i) {
+    var lo = Math.round(hrmax * z.lo), hi = Math.round(hrmax * z.hi);
+    return '<div class="zrow'+(i===1?' hl':'')+'">'
+      +'<span class="zdot" style="background:'+zColors[i]+'"></span>'
+      +'<span class="zname">'+z.n+'</span>'
+      +'<span class="zdesc">'+z.d+'</span>'
+      +'<span class="zbpm">'+lo+'–'+hi+' bpm</span>'
+      +'</div>';
+  }).join('');
+}
+
+function calc() {
+  var lo, hi, hrmax, method, note;
+
+  if (activeTab === 'maf') {
+    var age = parseInt(document.getElementById('maf-age').value);
+    if (!age) { alert('Bitte Alter eingeben.'); return; }
+    var maf = 180 - age + mod;
+    lo = maf - 10; hi = maf;
+    hrmax = Math.round(maf / 0.85);
+    method = 'Maffetone · MAF = ' + maf + ' bpm';
+    note = 'Formel: 180 − ' + age + (mod >= 0 ? ' + ' : ' ') + mod + ' = ' + maf + ' bpm. Zone 2: ' + lo + '–' + hi + ' bpm.';
+
+  } else if (activeTab === 'karv') {
+    var age = parseInt(document.getElementById('karv-age').value);
+    var rest = parseInt(document.getElementById('karv-rest').value);
+    if (!age || !rest) { alert('Bitte Alter und Ruhepuls eingeben.'); return; }
+    hrmax = parseInt(document.getElementById('karv-max').value) || tanaka(age);
+    var hrr = hrmax - rest;
+    lo = Math.round(hrr * 0.60 + rest);
+    hi = Math.round(hrr * 0.70 + rest);
+    method = 'Karvonen · HFmax: ' + hrmax + ' · Ruhepuls: ' + rest + ' bpm';
+    note = 'Tanaka: 208 − (0,7 × ' + age + ') = ' + hrmax + ' bpm. HFR = ' + hrmax + ' − ' + rest + ' = ' + hrr + '. Zone 2 = Ruhepuls + 60–70 % × HFR.';
+
+  } else {
+    var age = parseInt(document.getElementById('maxhr-age').value);
+    if (!age) { alert('Bitte Alter eingeben.'); return; }
+    var man = parseInt(document.getElementById('maxhr-man').value);
+    var formulaHR = maxMod === '220' ? (220 - age) : tanaka(age);
+    hrmax = man || formulaHR;
+    lo = Math.round(hrmax * 0.60);
+    hi = Math.round(hrmax * 0.70);
+    method = '% Max-HF · HFmax: ' + hrmax + ' bpm';
+    if (man) {
+      note = 'Manuell eingetragene Max-HF: ' + hrmax + ' bpm. Zone 2 = 60–70 % der Max-HF.';
+    } else if (maxMod === '220') {
+      note = '220 − ' + age + ' = ' + hrmax + ' bpm. Zone 2 = 60–70 % der Max-HF.';
+    } else {
+      note = 'Tanaka: 208 − (0,7 × ' + age + ') = ' + hrmax + ' bpm. Zone 2 = 60–70 % der Max-HF.';
+    }
+  }
+
+  document.getElementById('res-bpm').textContent = lo + '–' + hi + ' bpm';
+  document.getElementById('res-method').textContent = method;
+  document.getElementById('res-note').textContent = note;
+  renderZones(hrmax);
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>
